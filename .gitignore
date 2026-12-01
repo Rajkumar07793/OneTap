@@ -1,0 +1,21 @@
+# Gradle & Build outputs
+.gradle/
+.kotlin/
+build/
+app/build/
+
+# Local / IDE configuration
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Signing & Secrets
+key.properties
+*.jks
+*.keystore
+
+# Android Studio / Profiling
+captures/
+.cxx/
+.externalNativeBuild/

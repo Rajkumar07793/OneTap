@@ -1,0 +1,9 @@
+<resources>
+    <color name="status_active_bg">#1A2E7D32</color>
+    <color name="status_active_fg">#4CAF50</color>
+    <color name="status_warn_bg">#1AEF6C00</color>
+    <color name="status_warn_fg">#FF9800</color>
+    <color name="status_info_bg">#1A1976D2</color>
+    <color name="status_info_fg">#42A5F5</color>
+    <color name="card_stroke">#26888888</color>
+</resources>

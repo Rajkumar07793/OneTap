@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">OneTap</string>
+    <string name="accessibility_service_label">OneTap Accessibility Service</string>
+    <string name="accessibility_service_description">Assists with guided OneTap accessibility activation and status checks.</string>
+</resources>

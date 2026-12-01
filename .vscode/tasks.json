@@ -1,0 +1,22 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run OneTap (Debug)",
+      "type": "shell",
+      "command": "./gradlew installDebug && \"$HOME/Library/Android/sdk/platform-tools/adb\" shell am start -n com.example.onetap/.MainActivity",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Build Signed Release APK",
+      "type": "shell",
+      "command": "./gradlew assembleRelease",
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}
