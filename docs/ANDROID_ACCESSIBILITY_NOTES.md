@@ -68,6 +68,14 @@ Accessibility activation state is **not** stored in app-local storage (`SharedPr
    - Calling `appOps.unsafeCheckOpNoThrow("android:access_restricted_settings", ...)` from a non-privileged app throws `SecurityException` on Android 16 (`AppOpsService.verifyIncomingOp` requires `MANAGE_APPOPS`, `GET_APP_OPS_STATS`, or `MANAGE_APP_OPS_MODES`). Wrap in `try/catch (SecurityException)` and treat as unknown/protected.
 4. **OEM Confirmation Dialogs (Observed on Xiaomi `M2010J19SI`):**
    - Even when Restricted Settings is allowed (e.g., via ADB or Play Store), OEMs like Xiaomi MIUI/HyperOS still show a timed **"Danger"** confirmation dialog before enabling Accessibility.
+5. **`DevicePolicyManager.setPermittedAccessibilityServices()` Rejection (Observed on `2afb64ab0721` / `M2010J19SI`):**
+   - Calling `setPermittedAccessibilityServices()` without an active Device Owner / Profile Owner throws `SecurityException: No active admin ComponentInfo{...}` inside `system_server` (`DevicePolicyManagerService.getActiveAdminWithPolicyForUidLocked` / `setPermittedAccessibilityServices`). Basic Device Admin (`ACTION_ADD_DEVICE_ADMIN`) is not sufficient; **Device Owner** or **Profile Owner** enrollment is required.
+6. **`Settings.Secure.putString()` Rejection (Observed on `2afb64ab0721` / `M2010J19SI`):**
+   - Calling `Settings.Secure.putString(contentResolver, ENABLED_ACCESSIBILITY_SERVICES, ...)` throws `SecurityException: Permission denial: writing to settings requires:android.permission.WRITE_SECURE_SETTINGS` inside `system_server` (`SettingsProvider.enforceWritePermission` / `mutateSecureSetting`).
+7. **Live System Inspection (`dumpsys` / `settings` / `appops` on `2afb64ab0721`):**
+   - `dumpsys accessibility` exposes `installedServiceCount`, `Bound services`, `Enabled services`, `button target`, and `Registered clients`.
+   - `settings list secure` tracks `accessibility_enabled`, `enabled_accessibility_services`, `accessibility_button_targets`, and `accessibility_shortcut_target_service`.
+   - `dumpsys package com.example.onetap` confirms `pkgFlags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ]` (no `SYSTEM` or `PRIVILEGED` flag).
 
 ---
 
@@ -89,3 +97,14 @@ Accessibility activation state is **not** stored in app-local storage (`SharedPr
    - Corporate/kiosk devices enrolled as **Device Owner** (QR / Zero-Touch) deploy apps via **Managed Google Play** and whitelist services via `DevicePolicyManager.setPermittedAccessibilityServices()`.
 3. **Guided Sideloading UX (Private URL Distribution):**
    - Deep-link users to Accessibility Settings → App Info → Accessibility Settings with OEM-specific instructions (as implemented in `OneTap`).
+
+---
+
+## 8. Verified Capabilities & Play Compliance Summary
+
+- **Capabilities When Enabled:**
+  - `performGlobalAction(...)` (Notifications, Recents, Back, Home) and `dispatchGesture(...)` (requires `android:canPerformGestures="true"` in `accessibility_service_config.xml`).
+  - Window-change monitoring via `TYPE_WINDOW_STATE_CHANGED` in `onAccessibilityEvent(...)`.
+- **Google Play Compliance & Alternatives:**
+  - Non-disability apps using `AccessibilityService` must display an in-app **Prominent Disclosure** with affirmative consent before opening System Settings, and pass Play Console's Accessibility Declaration + demo video review (autonomous AI/UI-driving agents are prohibited).
+  - Where full `AccessibilityService` is unnecessary, prefer policy-friendly APIs: `AutofillService`, `UsageStatsManager`, `CompanionDeviceManager`, or `NotificationListenerService` (see [PRODUCT_PLAYBOOK.md](PRODUCT_PLAYBOOK.md)).
